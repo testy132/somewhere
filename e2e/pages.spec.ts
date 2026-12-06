@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { categories, toolPath, tools } from "../src/lib/tools/registry";
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => sessionStorage.setItem("kittara-smartlink-opened", "1"));
+  await page.addInitScript(() => (window.open = () => null));
 });
 
 const pages = ["/", "/tools/", "/about/", "/contact/", "/privacy/", "/terms/", ...categories.map((c) => `/${c.slug}/`), ...tools.map(toolPath)];

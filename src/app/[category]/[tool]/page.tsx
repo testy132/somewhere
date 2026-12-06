@@ -67,7 +67,9 @@ export default async function ToolPage({ params }: PageProps<"/[category]/[tool]
         <TrustBadges className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground" />
       </PageHero>
 
-      <Tool />
+      <div data-smartlink-id={t.slug}>
+        <Tool />
+      </div>
       <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
         <Lock aria-hidden className="size-3.5" /> Nothing you enter is sent to {SITE.name} or stored.
       </p>

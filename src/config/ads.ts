@@ -61,9 +61,11 @@ export const SMARTLINK = {
   url: "https://asiafilm.org/4/fb9fd2cff9891c8a338078b8ca53fac4",
   // A card marked "Sponsored" on tool pages that people choose to click.
   sponsoredCard: true,
-  // The first click anywhere on the site, once per browser session, also opens the link in
-  // a new tab; the click still does its job in this tab. The cookie banner is left out.
+  // The first click on each link, each tool and each page's other spots also opens the link in
+  // a new tab; the click still does its job in this tab. That link or tool then works freely
+  // until resetMinutes pass, then asks again. The cookie banner is left out.
   // Risk: Chrome's abusive-experience filter and AdSense policy can treat this as forced clicks.
   // Set to false before adding AdSense codes or if Chrome warns in Search Console.
   clickGate: true,
+  resetMinutes: 30,
 };

@@ -3,28 +3,32 @@
 import { useEffect } from "react";
 import { ExternalLink } from "lucide-react";
 import { SMARTLINK } from "@/config/ads";
+import { clickTarget, decide } from "@/lib/smartlink";
 
-const KEY = "kittara-smartlink-opened";
+const KEY = "kittara-smartlink";
 
 /**
- * Opens the smartlink in a new tab on the visitor's first click anywhere on the site,
- * once per browser session. The click itself still does its job in this tab.
- * Mounted once in the root layout.
+ * Opens the smartlink in a new tab on the first click on each link, tool or page;
+ * after that, that target works freely until SMARTLINK.resetMinutes have passed.
+ * The click itself still does its job in this tab. Mounted once in the root layout.
  */
 export function SmartlinkClicks() {
   useEffect(() => {
     if (!SMARTLINK.clickGate || !SMARTLINK.url) return;
     const onClick = (e: MouseEvent) => {
+      const el = e.target as Element;
       // The cookie choice and the sponsored card handle themselves.
-      if ((e.target as Element).closest?.("[data-no-smartlink]")) return;
+      if (!el.closest || el.closest("[data-no-smartlink]")) return;
+      let r;
       try {
-        if (sessionStorage.getItem(KEY)) return;
-        sessionStorage.setItem(KEY, "1");
+        const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}");
+        r = decide(saved && typeof saved === "object" ? saved : {}, clickTarget(el, location.pathname), Date.now(), SMARTLINK.resetMinutes * 60_000);
+        localStorage.setItem(KEY, JSON.stringify(r.opened));
       } catch {
         return; // storage blocked: never open on every click
       }
       // Fixed URL only: nothing the user typed goes to the ad network.
-      window.open(SMARTLINK.url, "_blank", "noopener,noreferrer");
+      if (r.open) window.open(SMARTLINK.url, "_blank", "noopener,noreferrer");
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);

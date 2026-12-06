@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// The smartlink tab is tested once below; elsewhere mark it as already opened.
+// The smartlink tab is tested once below; elsewhere stop it opening real ad tabs.
 test.beforeEach(async ({ page }, info) => {
-  if (!info.title.startsWith("smartlink")) await page.addInitScript(() => sessionStorage.setItem("kittara-smartlink-opened", "1"));
+  if (!info.title.startsWith("smartlink")) await page.addInitScript(() => (window.open = () => null));
 });
 
 const result = (page: Page) => page.getByRole("region", { name: "Result" });
@@ -172,7 +172,7 @@ test.describe("all-in-one calculator", () => {
   });
 });
 
-test("smartlink opens once on the first click anywhere and the click still works", async ({ page, context }) => {
+test("smartlink opens once per tool and per link, and the click still works", async ({ page, context }) => {
   await context.route(/asiafilm\.org/, (r) => r.fulfill({ body: "ad" }));
   await page.goto("/calculators/percentage-calculator/");
   const popup = page.waitForEvent("popup");
@@ -180,10 +180,23 @@ test("smartlink opens once on the first click anywhere and the click still works
   await page.getByText("X is what % of Y").click();
   expect((await popup).url()).toContain("asiafilm.org");
   await expect(page.getByRole("radio", { name: "X is what % of Y" })).toBeChecked();
-  let again = false;
-  page.on("popup", () => (again = true));
+  let popups = 0;
+  page.on("popup", () => popups++);
+  // Same tool again: no ad.
   await page.getByRole("button", { name: "20% of 250" }).click();
   await page.waitForTimeout(300);
-  expect(again).toBe(false);
+  expect(popups).toBe(0);
+  // A different link: ad once, and the link still navigates.
+  const crumb = () => page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Calculators" });
+  const second = page.waitForEvent("popup");
+  await crumb().click();
+  await second;
+  await expect(page).toHaveURL(/\/calculators\/$/);
+  await page.goBack();
+  await crumb().click();
+  await expect(page).toHaveURL(/\/calculators\/$/);
+  await page.waitForTimeout(300);
+  expect(popups).toBe(1);
+  await page.goBack();
   await expect(page.getByRole("complementary", { name: "Sponsored" }).getByRole("link")).toHaveAttribute("rel", /sponsored/);
 });
