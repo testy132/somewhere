@@ -9,6 +9,9 @@ export type Calc = {
   /** Page heading. */
   name: string;
   icon: typeof Home;
+  /** Icon colours: `tile` is the gradient square on cards, `ink` the icon colour in the tab row. */
+  tile: string;
+  ink: string;
   title: string;
   description: string;
   intro: string;
@@ -23,6 +26,8 @@ export const CALCS: Calc[] = [
     label: "Loan EMI",
     name: "Loan EMI Calculator",
     icon: Home,
+    tile: "from-blue-500 to-indigo-600",
+    ink: "text-blue-600",
     title: "Loan EMI Calculator – Monthly Payment & Interest",
     description: "Work out the monthly EMI for a home, car or personal loan, the total interest and a year-by-year repayment schedule. Free and private.",
     intro: "Monthly payment for a home, car or personal loan, with total interest and a yearly schedule.",
@@ -39,6 +44,8 @@ export const CALCS: Calc[] = [
     label: "SIP",
     name: "SIP Calculator",
     icon: PiggyBank,
+    tile: "from-emerald-500 to-teal-600",
+    ink: "text-emerald-600",
     title: "SIP Calculator – Mutual Fund SIP Returns",
     description: "See what a monthly SIP can grow to: amount invested, estimated returns and maturity value, with a year-by-year breakdown. Free and private.",
     intro: "What a fixed monthly investment can grow to at a steady yearly return.",
@@ -55,6 +62,8 @@ export const CALCS: Calc[] = [
     label: "Lump sum / FD",
     name: "Lump Sum & FD Calculator",
     icon: TrendingUp,
+    tile: "from-violet-500 to-purple-600",
+    ink: "text-violet-600",
     title: "Lump Sum & FD Calculator – Compound Interest Returns",
     description: "Maturity value of a one-time investment or fixed deposit with yearly, half-yearly, quarterly or monthly compounding. Free and private.",
     intro: "Growth of a one-time investment or fixed deposit, with the compounding you choose.",
@@ -71,6 +80,8 @@ export const CALCS: Calc[] = [
     label: "RD",
     name: "RD Calculator",
     icon: Landmark,
+    tile: "from-amber-400 to-orange-500",
+    ink: "text-amber-600",
     title: "RD Calculator – Recurring Deposit Maturity Value",
     description: "Maturity value and interest on a recurring deposit: a fixed deposit every month, compounded quarterly as most banks do. Free and private.",
     intro: "Maturity value of a recurring deposit: a fixed amount every month, compounded quarterly.",
@@ -87,6 +98,8 @@ export const CALCS: Calc[] = [
     label: "SWP",
     name: "SWP Calculator",
     icon: Wallet,
+    tile: "from-cyan-500 to-sky-600",
+    ink: "text-cyan-600",
     title: "SWP Calculator – Systematic Withdrawal Plan",
     description: "See how long your money lasts with a fixed monthly withdrawal while the rest keeps growing: total withdrawn and balance left. Free and private.",
     intro: "A fixed monthly withdrawal from an investment that keeps growing: how much is left, or when it runs out.",
@@ -103,6 +116,8 @@ export const CALCS: Calc[] = [
     label: "Goal",
     name: "Goal SIP Calculator",
     icon: Target,
+    tile: "from-rose-500 to-pink-600",
+    ink: "text-rose-600",
     title: "Goal SIP Calculator – Monthly Investment for a Target",
     description: "Find the monthly SIP you need to reach a target amount by a set date at an expected return, plus how much you invest in total. Free and private.",
     intro: "How much to invest every month to reach a target amount in time.",
@@ -119,6 +134,8 @@ export const CALCS: Calc[] = [
     label: "CAGR",
     name: "CAGR Calculator",
     icon: LineChart,
+    tile: "from-indigo-500 to-blue-700",
+    ink: "text-indigo-600",
     title: "CAGR Calculator – Compound Annual Growth Rate",
     description: "Work out the compound annual growth rate between a starting and an ending value over any number of years, plus the total gain. Free and private.",
     intro: "The steady yearly growth rate that turns a starting value into an ending value.",
@@ -135,6 +152,8 @@ export const CALCS: Calc[] = [
     label: "Inflation",
     name: "Inflation Calculator",
     icon: Flame,
+    tile: "from-orange-500 to-red-600",
+    ink: "text-orange-600",
     title: "Inflation Calculator – Future Cost & Buying Power",
     description: "See what something will cost in future at a given inflation rate, and what today's money will really be worth then. Free and private.",
     intro: "What something will cost in future, and what today's money will be worth.",
@@ -151,6 +170,8 @@ export const CALCS: Calc[] = [
     label: "Simple interest",
     name: "Simple Interest Calculator",
     icon: Calculator,
+    tile: "from-teal-500 to-emerald-700",
+    ink: "text-teal-600",
     title: "Simple Interest Calculator – Interest & Total Amount",
     description: "Simple interest on a principal at a yearly rate for any period, with the total amount and a year-by-year breakdown. Free and private.",
     intro: "Interest on the principal only, with no compounding.",
@@ -167,6 +188,8 @@ export const CALCS: Calc[] = [
     label: "GST / VAT",
     name: "GST & VAT Calculator",
     icon: Receipt,
+    tile: "from-fuchsia-500 to-purple-600",
+    ink: "text-fuchsia-600",
     title: "GST & VAT Calculator – Add or Remove Tax",
     description: "Add GST, VAT or sales tax to a price, or take it out of a tax-inclusive price, at any rate. Shows net price, tax and total. Free and private.",
     intro: "Add tax to a price, or take it out of a price that already includes it.",

@@ -208,7 +208,7 @@ export function FinanceCalculator({ id }: { id: string }) {
                 aria-current={c.id === mode.id ? "page" : undefined}
                 className="flex items-center justify-center gap-2 rounded-2xl px-3.5 py-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none aria-[current=page]:bg-card aria-[current=page]:text-brand aria-[current=page]:shadow-sm"
               >
-                <c.icon aria-hidden className="size-4.5" />
+                <c.icon aria-hidden className={cn("size-4.5", c.ink)} />
                 {c.label}
               </Link>
             </li>

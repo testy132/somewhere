@@ -102,7 +102,7 @@ export default async function CalcPage({ params }: PageProps<"/[calc]">) {
               {CALCS.filter((o) => o.id !== c.id).map((o) => (
                 <li key={o.id}>
                   <Link href={calcPath(o)} className="flex items-center gap-3 rounded-xl px-2 py-2 text-sm font-medium hover:bg-muted hover:text-brand">
-                    <span aria-hidden className="flex size-8 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+                    <span aria-hidden className={`flex size-8 items-center justify-center rounded-lg bg-gradient-to-br text-white ${o.tile}`}>
                       <o.icon className="size-4" />
                     </span>
                     {o.name}

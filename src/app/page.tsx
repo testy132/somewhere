@@ -67,7 +67,7 @@ export default function Home() {
                 href={calcPath(c)}
                 className="card-premium card-hover group flex w-full flex-col rounded-2xl p-5 focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
               >
-                <span aria-hidden className="flex size-11 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-indigo-500 text-white shadow-sm">
+                <span aria-hidden className={`flex size-11 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm ${c.tile}`}>
                   <c.icon className="size-5" />
                 </span>
                 <span className="mt-4 font-semibold text-primary group-hover:text-brand">{c.name}</span>
