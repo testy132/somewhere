@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { categories, toolPath, tools } from "../src/lib/tools/registry";
 
 test.beforeEach(async ({ page }) => {
+  await page.route(/abscloud\.org|bauval\.org/, (r) => r.fulfill({ contentType: "text/javascript", body: "" }));
   await page.addInitScript(() => (window.open = () => null));
 });
 

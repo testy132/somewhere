@@ -3,7 +3,8 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@/components/analytics";
 import { Footer, Header, JsonLd } from "@/components/site";
 import { SmartlinkClicks } from "@/components/smartlink";
-import { ADSENSE, usesAdsense } from "@/config/ads";
+import { AdSlot } from "@/components/ads";
+import { ADS_ENABLED, ADSENSE, ADSTERRA, usesAdsense } from "@/config/ads";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
@@ -36,10 +37,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Header />
         <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 sm:px-6">
           {children}
+          <AdSlot placement="page-bottom" />
         </main>
         <Footer />
         <Analytics />
         <SmartlinkClicks />
+        {ADS_ENABLED &&
+          [ADSTERRA.popunder, ADSTERRA.socialBar].filter(Boolean).map((src) => <script key={src} async data-cfasync="false" src={src} />)}
       </body>
     </html>
   );

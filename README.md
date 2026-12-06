@@ -46,7 +46,7 @@ See `.env.example`. Analytics and Search Console verification switch on only whe
 
 1. Paste the codes into `src/config/ads.ts`: the AdSense client and unit ids, the Adsterra banner keys and script URLs, the Adsterra native banner script and container id, and any Adsterra `ads.txt` lines.
 2. Choose which network fills each slot in `PLACEMENTS` in the same file.
-3. Build with `NEXT_PUBLIC_ADS_ENABLED=true`.
+3. Ads are on by default; build with `NEXT_PUBLIC_ADS_ENABLED=false` to turn them all off. The popunder and social bar load on every page, and the native banner shows once at the end of every page.
 
 A slot with no codes renders nothing. Slots sit below the tool, in the sidebar under related tools, after the docs, mid-homepage and under category lists, never beside inputs or buttons. Adsterra banners run in sandboxed frames, so an ad cannot redirect the page by itself. `/ads.txt` is generated from the same file.
 

@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 // The smartlink tab is tested once below; elsewhere stop it opening real ad tabs.
 test.beforeEach(async ({ page }, info) => {
+  await page.route(/abscloud\.org|bauval\.org/, (r) => r.fulfill({ contentType: "text/javascript", body: "" }));
   if (!info.title.startsWith("smartlink")) await page.addInitScript(() => (window.open = () => null));
 });
 
