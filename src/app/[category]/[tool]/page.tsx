@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AdSlot } from "@/components/ads";
-import { SmartlinkGate, SponsoredCard } from "@/components/smartlink";
+import { SponsoredCard } from "@/components/smartlink";
 import Link from "next/link";
 import { ArrowRight, Lightbulb, Lock, Plus } from "lucide-react";
 import { breadcrumbLd, JsonLd, PageHero, SectionTitle, ToolCard, TrustBadges } from "@/components/site";
@@ -67,9 +67,7 @@ export default async function ToolPage({ params }: PageProps<"/[category]/[tool]
         <TrustBadges className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground" />
       </PageHero>
 
-      <SmartlinkGate>
-        <Tool />
-      </SmartlinkGate>
+      <Tool />
       <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
         <Lock aria-hidden className="size-3.5" /> Nothing you enter is sent to {SITE.name} or stored.
       </p>

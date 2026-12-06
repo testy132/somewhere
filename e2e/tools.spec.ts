@@ -172,13 +172,14 @@ test.describe("all-in-one calculator", () => {
   });
 });
 
-test("smartlink opens once in a new tab and the tool still works", async ({ page, context }) => {
+test("smartlink opens once on the first click anywhere and the click still works", async ({ page, context }) => {
   await context.route(/asiafilm\.org/, (r) => r.fulfill({ body: "ad" }));
   await page.goto("/calculators/percentage-calculator/");
   const popup = page.waitForEvent("popup");
-  await page.getByRole("button", { name: "20% of 250" }).click();
+  // A mode switch is a radio, not a button: it must count too.
+  await page.getByText("X is what % of Y").click();
   expect((await popup).url()).toContain("asiafilm.org");
-  await expect(result(page)).toContainText("50");
+  await expect(page.getByRole("radio", { name: "X is what % of Y" })).toBeChecked();
   let again = false;
   page.on("popup", () => (again = true));
   await page.getByRole("button", { name: "20% of 250" }).click();

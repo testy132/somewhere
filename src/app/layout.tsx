@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@/components/analytics";
 import { Footer, Header, JsonLd } from "@/components/site";
+import { SmartlinkClicks } from "@/components/smartlink";
 import { ADSENSE, usesAdsense } from "@/config/ads";
 import { SITE } from "@/lib/site";
 import "./globals.css";
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
         <Footer />
         <Analytics />
+        <SmartlinkClicks />
       </body>
     </html>
   );

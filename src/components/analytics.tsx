@@ -54,7 +54,7 @@ export function Analytics() {
       `}</Script>
       <Script src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_ID)}`} strategy="afterInteractive" />
       {stored === "unset" && (
-        <div role="region" aria-label="Cookie choice" className="fixed inset-x-3 bottom-3 z-50 mx-auto flex max-w-xl flex-col gap-3 rounded-xl border bg-card p-4 shadow-lg sm:flex-row sm:items-center">
+        <div role="region" aria-label="Cookie choice" data-no-smartlink className="fixed inset-x-3 bottom-3 z-50 mx-auto flex max-w-xl flex-col gap-3 rounded-xl border bg-card p-4 shadow-lg sm:flex-row sm:items-center">
           <p className="flex-1 text-sm">
             May we use analytics cookies to see which tools people use? We never record what you type.{" "}
             <Link href="/privacy/" className="underline">

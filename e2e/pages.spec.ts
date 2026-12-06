@@ -2,6 +2,10 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { categories, toolPath, tools } from "../src/lib/tools/registry";
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem("kittara-smartlink-opened", "1"));
+});
+
 const pages = ["/", "/tools/", "/about/", "/contact/", "/privacy/", "/terms/", ...categories.map((c) => `/${c.slug}/`), ...tools.map(toolPath)];
 
 for (const path of pages) {

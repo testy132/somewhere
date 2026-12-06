@@ -1,36 +1,42 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect } from "react";
 import { ExternalLink } from "lucide-react";
 import { SMARTLINK } from "@/config/ads";
 
 const KEY = "kittara-smartlink-opened";
 
 /**
- * Opens the smartlink in a new tab on the first button click inside `children`,
- * once per browser session. The click itself still reaches the tool.
+ * Opens the smartlink in a new tab on the visitor's first click anywhere on the site,
+ * once per browser session. The click itself still does its job in this tab.
+ * Mounted once in the root layout.
  */
-export function SmartlinkGate({ children }: { children: ReactNode }) {
-  if (!SMARTLINK.clickGate || !SMARTLINK.url) return children;
-  const onClickCapture = (e: React.MouseEvent) => {
-    if (!(e.target as Element).closest("button")) return;
-    try {
-      if (sessionStorage.getItem(KEY)) return;
-      sessionStorage.setItem(KEY, "1");
-    } catch {
-      return; // storage blocked: never open on every click
-    }
-    // Fixed URL only: nothing the user typed goes to the ad network.
-    window.open(SMARTLINK.url, "_blank", "noopener,noreferrer");
-  };
-  return <div onClickCapture={onClickCapture}>{children}</div>;
+export function SmartlinkClicks() {
+  useEffect(() => {
+    if (!SMARTLINK.clickGate || !SMARTLINK.url) return;
+    const onClick = (e: MouseEvent) => {
+      // The cookie choice and the sponsored card handle themselves.
+      if ((e.target as Element).closest?.("[data-no-smartlink]")) return;
+      try {
+        if (sessionStorage.getItem(KEY)) return;
+        sessionStorage.setItem(KEY, "1");
+      } catch {
+        return; // storage blocked: never open on every click
+      }
+      // Fixed URL only: nothing the user typed goes to the ad network.
+      window.open(SMARTLINK.url, "_blank", "noopener,noreferrer");
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, []);
+  return null;
 }
 
 /** A clearly labelled sponsored link, away from tool controls. */
 export function SponsoredCard({ className }: { className?: string }) {
   if (!SMARTLINK.sponsoredCard || !SMARTLINK.url) return null;
   return (
-    <aside aria-label="Sponsored" className={className}>
+    <aside aria-label="Sponsored" data-no-smartlink className={className}>
       <a
         href={SMARTLINK.url}
         target="_blank"
