@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Fully static: every page is pre-rendered, so it can be served from any CDN (Cloudflare Pages or Vercel).
+  output: "export",
+  trailingSlash: true,
   turbopack: {
     rules: {
       "*.css": {

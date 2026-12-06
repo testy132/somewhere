@@ -1,0 +1,68 @@
+/**
+ * Ad setup: the one file to edit when the ad codes arrive.
+ *
+ * Nothing shows until NEXT_PUBLIC_ADS_ENABLED=true is set at build time AND the
+ * codes for a unit are filled in below. Empty values simply hide that slot.
+ */
+export const ADS_ENABLED = process.env.NEXT_PUBLIC_ADS_ENABLED === "true";
+
+// ---- Google AdSense: from AdSense → Ads → By ad unit ----
+export const ADSENSE = {
+  client: "", // "ca-pub-1234567890123456"
+  slots: {
+    banner: "", // display ad unit id, e.g. "1234567890"
+    rectangle: "",
+    native: "", // in-feed / multiplex unit id
+  },
+};
+
+// ---- Adsterra: from Adsterra → Websites → Get code ----
+// A banner's code contains   atOptions = { 'key' : 'KEY', ... }   and   <script src="SRC">.
+// Copy KEY and SRC (keep the leading // of SRC). Sizes are fixed by Adsterra per code.
+export const ADSTERRA = {
+  banner728x90: { key: "", src: "" }, // desktop/tablet leaderboard
+  banner320x50: { key: "", src: "" }, // phone banner
+  banner300x250: { key: "", src: "" }, // medium rectangle
+  // A Native Banner's code is   <script ... src="SRC"></script>  <div id="CONTAINER_ID"></div>
+  native: { src: "", containerId: "" },
+};
+
+// Extra lines for /ads.txt (Adsterra shows these in its dashboard). The AdSense line is added automatically.
+export const ADS_TXT_EXTRA: string[] = [];
+
+// ---- Where each network shows ----
+// Slots sit below the tool, never next to inputs or buttons, so nobody clicks an ad by accident.
+export type Format = "banner" | "rectangle" | "native";
+export type Network = "adsense" | "adsterra";
+
+export type Placement = "tool-after" | "tool-sidebar" | "tool-bottom" | "home-mid" | "category-bottom";
+
+export const PLACEMENTS: Record<Placement, { network: Network; format: Format }> = {
+  "tool-after": { network: "adsterra", format: "banner" }, // under the tool, after the privacy note
+  "tool-sidebar": { network: "adsterra", format: "rectangle" }, // under "Related tools"
+  "tool-bottom": { network: "adsterra", format: "native" }, // after the how-to and FAQ
+  "home-mid": { network: "adsterra", format: "native" }, // between homepage sections
+  "category-bottom": { network: "adsterra", format: "banner" }, // under a category's tool list
+};
+
+/** True when a network has the codes this format needs. */
+export function hasCodes(network: Network, format: Format) {
+  if (network === "adsense") return !!ADSENSE.client && !!ADSENSE.slots[format];
+  if (format === "native") return !!ADSTERRA.native.src && !!ADSTERRA.native.containerId;
+  if (format === "rectangle") return !!ADSTERRA.banner300x250.key;
+  return !!ADSTERRA.banner728x90.key || !!ADSTERRA.banner320x50.key;
+}
+
+export const usesAdsense = ADS_ENABLED && Object.values(PLACEMENTS).some((p) => p.network === "adsense" && hasCodes("adsense", p.format));
+
+// ---- Adsterra Smartlink: Adsterra → Websites → Smartlink ----
+export const SMARTLINK = {
+  url: "https://asiafilm.org/4/fb9fd2cff9891c8a338078b8ca53fac4",
+  // A card marked "Sponsored" on tool pages that people choose to click.
+  sponsoredCard: true,
+  // The first click on any button inside a tool, once per browser session, also opens the
+  // link in a new tab; the tool still does its job in this tab.
+  // Risk: Chrome's abusive-experience filter and AdSense policy can treat this as forced clicks.
+  // Set to false before adding AdSense codes or if Chrome warns in Search Console.
+  clickGate: true,
+};
