@@ -1,6 +1,6 @@
 export const SITE = {
   name: "Kittara",
-  tagline: "Tools for everyday work",
+  tagline: "Loan, SIP and investment calculator",
   // Set NEXT_PUBLIC_SITE_URL to the production origin before deploying; canonicals and the sitemap use it.
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://kittara.com").replace(/\/$/, ""),
   // Shown on the Contact page; ad networks require a working contact address before approval.

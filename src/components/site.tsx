@@ -1,13 +1,15 @@
 import Link from "next/link";
-import { ArrowRight, Lock, ShieldCheck, Zap } from "lucide-react";
+import { Lock, ShieldCheck, Zap } from "lucide-react";
 import { CurrencyPicker } from "@/components/currency-picker";
-import { IconTile } from "@/components/icons";
-import { ToolSearch, type SearchItem } from "@/components/search";
 import type { ReactNode } from "react";
-import { categories, categoryBySlug, toolPath, tools, toolsIn, type CategorySlug, type Tool } from "@/lib/tools/registry";
 import { SITE } from "@/lib/site";
 
-export const searchItems: SearchItem[] = tools.map((t) => ({ name: t.name, path: toolPath(t), category: categoryBySlug.get(t.category)!.name, intro: t.intro }));
+const LEGAL = [
+  ["/about/", "About"],
+  ["/contact/", "Contact"],
+  ["/privacy/", "Privacy"],
+  ["/terms/", "Terms"],
+] as const;
 
 export function Logo() {
   return (
@@ -28,37 +30,14 @@ export function Header() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:rounded focus:bg-card focus:px-3 focus:py-2 focus:shadow">
         Skip to content
       </a>
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:gap-6 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
         <Logo />
-        <nav aria-label="Categories" className="hidden flex-1 lg:block">
-          <ul className="flex gap-1">
-            {categories.map((c) => (
-              <li key={c.slug}>
-                <Link href={`/${c.slug}/`} className="rounded-md px-2.5 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">
-                  {c.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2 lg:w-80 lg:flex-none">
-          <div className="w-full min-w-0 max-w-64">
-            <ToolSearch items={searchItems} />
-          </div>
+        <span className="hidden text-sm text-muted-foreground sm:inline">{SITE.tagline}</span>
+        <div className="ml-auto flex items-center gap-2">
+          <span className="hidden text-xs text-muted-foreground sm:inline">Currency</span>
           <CurrencyPicker />
         </div>
       </div>
-      <nav aria-label="Categories" className="border-t lg:hidden">
-        <ul className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 py-2 sm:px-6">
-          {categories.map((c) => (
-            <li key={c.slug} className="shrink-0">
-              <Link href={`/${c.slug}/`} className="rounded-md px-2.5 py-1 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">
-                {c.name}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
     </header>
   );
 }
@@ -76,27 +55,10 @@ export function Footer() {
             </svg>
             {SITE.name}
           </Link>
-          <p className="max-w-xs text-sm">{SITE.tagline}. Free, no sign-up, and your inputs never leave your browser.</p>
+          <p className="max-w-xs text-sm">{SITE.tagline}. Free, no sign-up, and your numbers never leave your browser.</p>
         </div>
-        {[categories.slice(0, 3), categories.slice(3)].map((group, i) => (
-          <ul key={i} className="space-y-2.5 text-sm">
-            {group.map((c) => (
-              <li key={c.slug}>
-                <Link href={`/${c.slug}/`} className="hover:text-white">
-                  {c.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ))}
-        <ul className="space-y-2.5 text-sm">
-          {[
-            ["/tools/", "All tools"],
-            ["/about/", "About"],
-            ["/contact/", "Contact"],
-            ["/privacy/", "Privacy"],
-            ["/terms/", "Terms"],
-          ].map(([href, label]) => (
+        <ul className="space-y-2.5 text-sm md:col-start-4">
+          {LEGAL.map(([href, label]) => (
             <li key={href}>
               <Link href={href} className="hover:text-white">
                 {label}
@@ -130,24 +92,6 @@ export function TrustBadges({ className }: { className?: string }) {
         );
       })}
     </ul>
-  );
-}
-
-export function ToolCard({ tool, compact }: { tool: Tool; compact?: boolean }) {
-  return (
-    <Link
-      href={toolPath(tool)}
-      className="card-premium card-hover group flex items-start gap-3.5 rounded-2xl p-4 focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none sm:p-5"
-    >
-      <IconTile category={tool.category} tool={tool.slug} size={compact ? "sm" : "md"} />
-      <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1 font-medium text-foreground group-hover:text-brand">
-          {tool.name}
-          <ArrowRight aria-hidden className="size-3.5 -translate-x-1 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />
-        </span>
-        {!compact && <span className="mt-1 block text-sm leading-snug text-muted-foreground">{tool.intro}</span>}
-      </span>
-    </Link>
   );
 }
 
@@ -196,24 +140,19 @@ export function PageHero({
   title,
   intro,
   eyebrow,
-  category,
-  tool,
   children,
 }: {
   crumbs: Crumb[];
   title: string;
   intro?: string;
   eyebrow?: string;
-  category?: CategorySlug;
-  tool?: string;
   children?: ReactNode;
 }) {
   return (
     <section className="hero-backdrop relative left-1/2 -mt-8 mb-8 w-screen -translate-x-1/2 border-b border-border/60 sm:mb-10">
       <div className="mx-auto max-w-6xl px-4 pt-6 pb-9 sm:px-6 sm:pb-12">
         <Breadcrumbs items={crumbs} />
-        <div className="mt-6 flex items-start gap-4 sm:items-center sm:gap-5">
-          {category && <IconTile category={category} tool={tool} size="lg" />}
+        <div className="mt-6">
           <div className="min-w-0">
             {eyebrow && <p className="text-xs font-semibold tracking-widest text-brand uppercase">{eyebrow}</p>}
             <h1 className="mt-1 text-3xl font-semibold tracking-tight text-primary sm:text-5xl">{title}</h1>
@@ -223,21 +162,6 @@ export function PageHero({
         {children}
       </div>
     </section>
-  );
-}
-
-/** Large category tile used on the homepage and at the foot of category pages. */
-export function CategoryTile({ slug }: { slug: CategorySlug }) {
-  const c = categoryBySlug.get(slug)!;
-  return (
-    <Link href={`/${c.slug}/`} className="card-premium card-hover group flex flex-col rounded-2xl p-5 focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none">
-      <IconTile category={c.slug} size="md" />
-      <span className="mt-4 font-semibold text-primary group-hover:text-brand">{c.name}</span>
-      <span className="mt-1 flex-1 text-sm leading-snug text-muted-foreground">{c.blurb}</span>
-      <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-brand">
-        {toolsIn(c.slug).length} tools <ArrowRight aria-hidden className="size-3.5 transition group-hover:translate-x-0.5" />
-      </span>
-    </Link>
   );
 }
 

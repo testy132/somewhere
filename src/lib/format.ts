@@ -77,14 +77,3 @@ export function useFormat() {
 }
 
 export const plural = (n: number, word: string) => `${n.toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
-
-const isoToday = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
-
-/** Today as yyyy-MM-dd in the viewer's zone; empty while server rendering. */
-export const useToday = () => useSyncExternalStore(noSubscribe, isoToday, () => "");
-
-/** The viewer's IANA time zone; empty while server rendering. */
-export const useLocalZone = () => useSyncExternalStore(noSubscribe, () => Intl.DateTimeFormat().resolvedOptions().timeZone, () => "");

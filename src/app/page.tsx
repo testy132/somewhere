@@ -1,130 +1,114 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import type { Metadata } from "next";
+import { Lock } from "lucide-react";
 import { AdSlot } from "@/components/ads";
-import { IconTile } from "@/components/icons";
-import { ToolSearch } from "@/components/search";
-import { CategoryTile, JsonLd, searchItems, ToolCard, TrustBadges } from "@/components/site";
+import { FinanceCalculator } from "@/components/finance-calculator";
+import { JsonLd, SectionTitle, TrustBadges } from "@/components/site";
+import { SponsoredCard } from "@/components/smartlink";
 import { SITE } from "@/lib/site";
-import { categories, toolBySlug, toolPath, tools, toolsIn } from "@/lib/tools/registry";
 
-const POPULAR = ["online-calculator", "time-zone-converter", "percentage-calculator", "word-counter", "json-formatter", "loan-payment-calculator"];
+const TITLE = "Finance Calculator: Loan EMI, SIP & Lump Sum Returns";
+const DESCRIPTION = "Free finance calculator for loan EMI, SIP and lump sum or fixed deposit returns, with a year-by-year breakdown in your own currency. Private: runs in your browser.";
+
+export const metadata: Metadata = {
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/" },
+};
+
+const HOW = [
+  ["Loan EMI", "EMI = P × r × (1 + r)ⁿ ÷ ((1 + r)ⁿ − 1), where P is the loan amount, r the monthly rate (yearly rate ÷ 12) and n the number of months. Early payments are mostly interest; later ones are mostly principal."],
+  ["SIP", "Each monthly instalment grows at the monthly rate until the end of the period. The result is the future value of the instalments, assuming each one is invested at the end of its month and the return stays steady."],
+  ["Lump sum", "A one-time amount grows as A = P × (1 + r ÷ k)^(k × t), where k is how many times a year interest compounds. Quarterly compounding matches most bank fixed deposits."],
+] as const;
+
+const FAQS = [
+  ["What is an EMI?", "An equated monthly instalment is the fixed amount you pay each month to clear a loan, covering both interest and part of the principal."],
+  ["How accurate are the SIP returns?", "They assume a steady yearly return. Real market returns go up and down, so treat the result as an estimate, not a promise."],
+  ["Which compounding should I pick for a fixed deposit?", "Most banks compound fixed deposits quarterly. Check your bank's terms; the difference grows with the rate and the term."],
+  ["Is my data saved or sent anywhere?", "No. Every number is worked out in your browser and is never sent to a server or stored."],
+  ["Can I use a different currency?", "Yes. The currency is picked from your location, and you can change it at the top of the page. Your choice is remembered in this browser."],
+] as const;
 
 export default function Home() {
-  const calc = toolBySlug.get("online-calculator")!;
   return (
     <>
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url: `${SITE.url}/`, description: SITE.tagline }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url: `${SITE.url}/`, description: DESCRIPTION }} />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "WebApplication",
+          name: "Finance Calculator",
+          url: `${SITE.url}/`,
+          description: DESCRIPTION,
+          applicationCategory: "FinanceApplication",
+          operatingSystem: "Any",
+          isAccessibleForFree: true,
+          offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+        }}
+      />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: FAQS.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+        }}
+      />
 
-      <section className="hero-backdrop relative left-1/2 -mt-8 w-screen -translate-x-1/2 px-4 pt-14 pb-12 text-center sm:px-6 sm:pt-20">
+      <section className="hero-backdrop relative left-1/2 -mt-8 mb-8 w-screen -translate-x-1/2 px-4 pt-12 pb-10 text-center sm:px-6 sm:pt-16">
         <p className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-card/80 px-3 py-1 text-xs font-medium text-brand shadow-xs">
           <span className="size-1.5 rounded-full bg-brand" aria-hidden />
-          {tools.length} free tools · no sign-up
+          Free · no sign-up · in your currency
         </p>
         <h1 className="mx-auto mt-5 max-w-3xl text-4xl font-semibold tracking-tight text-primary sm:text-6xl">
-          Tools for <span className="bg-gradient-to-r from-brand to-indigo-500 bg-clip-text text-transparent">everyday work</span>
+          <span className="bg-gradient-to-r from-brand to-indigo-500 bg-clip-text text-transparent">Finance</span> calculator
         </h1>
-        <p className="mx-auto mt-5 max-w-2xl text-lg text-muted-foreground">
-          Dates, time zones, pay, percentages, text and code: quick answers you can trust, worked out right in your browser so what you type stays with you.
-        </p>
-        <div className="mx-auto mt-8 max-w-xl text-left">
-          <ToolSearch items={searchItems} large />
-        </div>
-        <ul className="mx-auto mt-5 flex max-w-2xl flex-wrap justify-center gap-2" aria-label="Popular tools">
-          {POPULAR.map((slug) => {
-            const t = toolBySlug.get(slug)!;
-            return (
-              <li key={slug}>
-                <Link href={toolPath(t)} className="inline-block rounded-full border bg-card px-3 py-1 text-sm text-muted-foreground shadow-xs transition hover:border-brand/40 hover:text-brand">
-                  {t.name}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-        <TrustBadges className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground" />
+        <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">Work out a loan EMI, what a monthly SIP grows to, or the return on a lump sum or fixed deposit, with a year-by-year breakdown.</p>
+        <TrustBadges className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground" />
       </section>
 
-      <Link
-        href={toolPath(calc)}
-        className="group mt-4 flex flex-col gap-5 overflow-hidden rounded-2xl bg-gradient-to-br from-[#172B4D] to-[#1e3a6e] p-6 text-white shadow-xl shadow-blue-950/10 transition hover:shadow-2xl sm:flex-row sm:items-center sm:p-8"
-      >
-        <div className="flex-1">
-          <p className="text-sm font-medium text-blue-200">New</p>
-          <h2 className="mt-1 text-2xl font-semibold sm:text-3xl">{calc.name}</h2>
-          <p className="mt-2 max-w-lg text-blue-100">Everyday sums and scientific functions in one place: trig, powers, roots, logs, percentages and a running history.</p>
-          <span className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-sm font-semibold text-primary transition group-hover:gap-2.5">
-            Open calculator <ArrowRight aria-hidden className="size-4" />
-          </span>
-        </div>
-        <div aria-hidden className="grid w-full max-w-56 shrink-0 grid-cols-4 gap-1.5 self-center rounded-xl bg-white/10 p-3 font-mono text-sm sm:w-56">
-          <div className="col-span-4 mb-1 rounded-md bg-black/20 px-2 py-2 text-right text-lg">= 42</div>
-          {["7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "−", "0", ".", "=", "+"].map((k) => (
-            <span key={k} className={`rounded-md py-1.5 text-center ${k === "=" ? "bg-brand" : "bg-white/10"}`}>
-              {k}
-            </span>
-          ))}
-        </div>
-      </Link>
+      <FinanceCalculator />
+      <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
+        <Lock aria-hidden className="size-3.5" /> Nothing you enter is sent to {SITE.name} or stored.
+      </p>
 
-      <section aria-labelledby="browse" className="mt-14">
-        <h2 id="browse" className="text-2xl font-semibold tracking-tight text-primary">
-          Browse by category
-        </h2>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {categories.map((c) => (
-            <CategoryTile key={c.slug} slug={c.slug} />
-          ))}
-        </div>
-      </section>
+      <AdSlot placement="tool-after" />
 
-      <dl className="card-premium mt-10 grid grid-cols-2 divide-slate-200/80 rounded-2xl sm:grid-cols-4 sm:divide-x">
-        {[
-          [String(tools.length), "free tools"],
-          ["0", "sign-ups needed"],
-          ["100%", "runs in your browser"],
-          ["0", "inputs uploaded"],
-        ].map(([n, label]) => (
-          <div key={label} className="px-5 py-5 text-center">
-            <dt className="sr-only">{label}</dt>
-            <dd>
-              <span className="block bg-gradient-to-r from-brand to-indigo-500 bg-clip-text text-3xl font-semibold tracking-tight text-transparent">{n}</span>
-              <span className="mt-1 block text-sm text-muted-foreground">{label}</span>
-            </dd>
-          </div>
-        ))}
-      </dl>
-
-      <AdSlot placement="home-mid" />
-
-      <div className="mt-16 space-y-14">
-        {categories.map((c) => {
-          const list = toolsIn(c.slug);
-          return (
-            <section key={c.slug} aria-labelledby={`cat-${c.slug}`}>
-              <div className="mb-5 flex items-end justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <IconTile category={c.slug} size="md" />
-                  <div>
-                    <h2 id={`cat-${c.slug}`} className="text-xl font-semibold text-primary">
-                      {c.name}
-                    </h2>
-                    <p className="text-sm text-muted-foreground">{c.blurb}</p>
-                  </div>
+      <div className="mt-14 grid gap-10 lg:grid-cols-[1fr_20rem]">
+        <div className="min-w-0 space-y-14">
+          <section aria-labelledby="how">
+            <SectionTitle id="how">How the calculator works</SectionTitle>
+            <div className="grid gap-4 md:grid-cols-3">
+              {HOW.map(([t, body]) => (
+                <div key={t} className="card-premium rounded-2xl p-5">
+                  <h3 className="font-semibold text-primary">{t}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
                 </div>
-                <Link href={`/${c.slug}/`} className="hidden shrink-0 items-center gap-1 text-sm font-medium text-brand hover:underline sm:inline-flex">
-                  View all {list.length} <ArrowRight aria-hidden className="size-3.5" />
-                </Link>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {list.map((t) => (
-                  <ToolCard key={t.slug} tool={t} />
-                ))}
-              </div>
-            </section>
-          );
-        })}
+              ))}
+            </div>
+          </section>
+          <section aria-labelledby="faq">
+            <SectionTitle id="faq">Frequently asked questions</SectionTitle>
+            <div className="space-y-3">
+              {FAQS.map(([q, a]) => (
+                <details key={q} className="card-premium group rounded-2xl px-5 py-4 open:pb-5">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-medium text-primary marker:hidden">
+                    {q}
+                    <span aria-hidden className="text-xl leading-none text-brand transition group-open:rotate-45">
+                      +
+                    </span>
+                  </summary>
+                  <p className="mt-3 leading-relaxed text-muted-foreground">{a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        </div>
+        <aside className="space-y-6">
+          <SponsoredCard />
+          <AdSlot placement="tool-sidebar" className="my-0 lg:sticky lg:top-24" />
+        </aside>
       </div>
     </>
   );
 }
-

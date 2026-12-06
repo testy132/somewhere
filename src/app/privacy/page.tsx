@@ -17,7 +17,7 @@ export default function Privacy() {
       <section>
         <h2>What you type stays on your device</h2>
         <p>
-          Every {SITE.name} tool runs in your browser. Dates, amounts, text, JSON and anything else you enter are processed on your own device. They are never sent to
+          Every {SITE.name} tool runs in your browser. Amounts, rates, terms and anything else you enter are processed on your own device. They are never sent to
           our servers, stored by us, shared with advertisers or included in analytics. There are no accounts.
         </p>
         <p>

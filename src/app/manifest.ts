@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: `${SITE.name} – ${SITE.tagline}`,
     short_name: SITE.name,
-    description: "Free, private tools for dates, time zones, pay, percentages, text and code.",
+    description: "Free, private finance calculator for loan EMI, SIP and lump sum returns.",
     start_url: "/",
     display: "standalone",
     background_color: "#F7F8FA",

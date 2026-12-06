@@ -38,15 +38,12 @@ export const ADS_TXT_EXTRA: string[] = [];
 export type Format = "banner" | "rectangle" | "native";
 export type Network = "adsense" | "adsterra";
 
-export type Placement = "tool-after" | "tool-sidebar" | "tool-bottom" | "home-mid" | "category-bottom" | "page-bottom";
+export type Placement = "tool-after" | "tool-sidebar" | "page-bottom";
 
 export const PLACEMENTS: Record<Placement, { network: Network; format: Format }> = {
-  "tool-after": { network: "adsterra", format: "banner" }, // under the tool, after the privacy note
-  "tool-sidebar": { network: "adsterra", format: "rectangle" }, // under "Related tools"
-  // The native code fills one container id, so it can show once per page: page-bottom has it.
-  "tool-bottom": { network: "adsterra", format: "banner" }, // after the how-to and FAQ
-  "home-mid": { network: "adsterra", format: "banner" }, // between homepage sections
-  "category-bottom": { network: "adsterra", format: "banner" }, // under a category's tool list
+  "tool-after": { network: "adsterra", format: "banner" }, // under the calculator, after the privacy note
+  "tool-sidebar": { network: "adsterra", format: "rectangle" }, // beside the FAQ, under the sponsored card
+  // The native code fills one container id, so it can show once per page.
   "page-bottom": { network: "adsterra", format: "native" }, // end of every page, above the footer
 };
 
