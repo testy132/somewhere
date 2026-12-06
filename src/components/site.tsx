@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Lock, ShieldCheck, Zap } from "lucide-react";
 import { CurrencyPicker } from "@/components/currency-picker";
 import type { ReactNode } from "react";
+import { calcPath, CALCS } from "@/lib/calculators";
 import { SITE } from "@/lib/site";
 
 const LEGAL = [
@@ -57,7 +58,18 @@ export function Footer() {
           </Link>
           <p className="max-w-xs text-sm">{SITE.tagline}. Free, no sign-up, and your numbers never leave your browser.</p>
         </div>
-        <ul className="space-y-2.5 text-sm md:col-start-4">
+        {[CALCS.slice(0, 5), CALCS.slice(5)].map((group, i) => (
+          <ul key={i} className="space-y-2.5 text-sm">
+            {group.map((c) => (
+              <li key={c.id}>
+                <Link href={calcPath(c)} className="hover:text-white">
+                  {c.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ))}
+        <ul className="space-y-2.5 text-sm">
           {LEGAL.map(([href, label]) => (
             <li key={href}>
               <Link href={href} className="hover:text-white">

@@ -1,12 +1,13 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { calcPath, CALCS } from "../src/lib/calculators";
 
 test.beforeEach(async ({ page }) => {
   await page.route(/abscloud\.org|bauval\.org/, (r) => r.fulfill({ contentType: "text/javascript", body: "" }));
   await page.addInitScript(() => (window.open = () => null));
 });
 
-const pages = ["/", "/about/", "/contact/", "/privacy/", "/terms/"];
+const pages = ["/", ...CALCS.map(calcPath), "/about/", "/contact/", "/privacy/", "/terms/"];
 
 for (const path of pages) {
   test(`renders without errors or a11y violations: ${path}`, async ({ page }) => {
@@ -37,20 +38,37 @@ for (const path of pages) {
 
 test("homepage SEO metadata", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveTitle(/Finance Calculator/);
+  await expect(page).toHaveTitle(/Finance Calculators/);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /loan EMI/);
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /opengraph-image/);
   const types = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((j) => JSON.parse(j)["@type"]);
-  expect(types).toEqual(expect.arrayContaining(["Organization", "WebSite", "WebApplication", "FAQPage"]));
+  expect(types).toEqual(expect.arrayContaining(["Organization", "WebSite", "ItemList", "FAQPage"]));
+  for (const c of CALCS) await expect(page.getByRole("link", { name: new RegExp(c.name) }).first()).toHaveAttribute("href", calcPath(c));
+});
+
+test("every calculator page has its own SEO metadata", async ({ page }) => {
+  for (const c of CALCS) {
+    await page.goto(calcPath(c));
+    await expect(page).toHaveTitle(c.title);
+    await expect(page.locator("h1")).toHaveText(c.name);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", c.description);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`${calcPath(c)}$`));
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /opengraph-image/);
+    const types = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((j) => JSON.parse(j)["@type"]);
+    expect(types).toEqual(expect.arrayContaining(["Organization", "BreadcrumbList", "WebApplication", "FAQPage"]));
+    await expect(page.getByRole("navigation", { name: "Calculators" }).getByRole("link", { name: c.label, exact: true })).toHaveAttribute("aria-current", "page");
+  }
 });
 
 test("sitemap, robots, share image, ads.txt and manifest", async ({ request }) => {
   const xml = await (await request.get("/sitemap.xml")).text();
-  for (const p of ["/about/", "/contact/", "/privacy/", "/terms/"]) expect(xml).toContain(p);
+  for (const p of ["/about/", "/contact/", "/privacy/", "/terms/", ...CALCS.map(calcPath)]) expect(xml).toContain(p);
   expect(await (await request.get("/robots.txt")).text()).toContain("Sitemap:");
-  const og = await request.get("/opengraph-image");
-  expect(og.ok()).toBe(true);
-  expect((await og.body()).subarray(1, 4).toString()).toBe("PNG");
+  for (const path of ["/opengraph-image", "/sip-calculator/opengraph-image"]) {
+    const og = await request.get(path);
+    expect(og.ok(), path).toBe(true);
+    expect((await og.body()).subarray(1, 4).toString()).toBe("PNG");
+  }
   expect((await request.get("/ads.txt")).ok()).toBe(true);
   expect((await request.get("/manifest.webmanifest")).ok()).toBe(true);
 });

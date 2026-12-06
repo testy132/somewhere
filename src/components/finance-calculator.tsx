@@ -1,7 +1,9 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Calculator, Check, Copy, Flame, Home, Landmark, LineChart, PiggyBank, Receipt, RotateCcw, Target, TrendingUp, Wallet } from "lucide-react";
+import Link from "next/link";
+import { Check, Copy, RotateCcw } from "lucide-react";
+import { calcById, calcPath, CALCS } from "@/lib/calculators";
 import * as fin from "@/lib/calc/finance";
 import { currencySymbol } from "@/lib/currency";
 import { type makeFormat, useCurrency, useFormat } from "@/lib/format";
@@ -25,7 +27,7 @@ type Out = {
   rows?: Row[];
   cols?: [string, string, string];
 };
-type Mode = { id: string; label: string; icon: typeof Home; blurb: string; fields: Field[]; choice?: Choice; run: (v: Vals, f: Fmt) => Out | { error: string } };
+type Mode = { id: string; fields: Field[]; choice?: Choice; run: (v: Vals, f: Fmt) => Out | { error: string } };
 
 const rate = (label = "Interest rate (yearly)", init = "8"): Field => ({ key: "rate", label, kind: "pct", min: 1, max: 30, step: 0.1, init });
 const years = (label = "Time period", init = "10"): Field => ({ key: "years", label, kind: "years", min: 1, max: 40, step: 1, init });
@@ -40,9 +42,6 @@ function run<T>(schema: Parameters<typeof validate<T>>[0], v: Vals, out: (x: T) 
 const MODES: Mode[] = [
   {
     id: "loan",
-    label: "Loan EMI",
-    icon: Home,
-    blurb: "Monthly payment for a home, car or personal loan",
     fields: [{ key: "principal", label: "Loan amount", kind: "money", min: 10000, max: 50000000, step: 10000, init: "2500000" }, rate(undefined, "8.5"), years("Loan term", "20")],
     run: (v, f) =>
       run(fin.loanInput, v, (x) => {
@@ -61,34 +60,22 @@ const MODES: Mode[] = [
   },
   {
     id: "sip",
-    label: "SIP",
-    icon: PiggyBank,
-    blurb: "Growth of a fixed amount invested every month",
     fields: [{ key: "monthly", label: "Monthly investment", kind: "money", min: 500, max: 500000, step: 500, init: "5000" }, rate("Expected return (yearly)", "12"), years()],
     run: (v, f) => run(fin.sipInput, v, (x) => growthOut(fin.sip(x), `Value after ${x.years} years`, "Invested", f)),
   },
   {
     id: "lumpsum",
-    label: "Lump sum",
-    icon: TrendingUp,
-    blurb: "Growth of a one-time investment or fixed deposit",
     fields: [{ key: "principal", label: "Investment", kind: "money", min: 1000, max: 50000000, step: 1000, init: "100000" }, rate(undefined, "10"), years()],
     choice: { key: "frequency", label: "Compounding", options: [["1", "Yearly"], ["2", "Half-yearly"], ["4", "Quarterly"], ["12", "Monthly"]], init: "1" },
     run: (v, f) => run(fin.lumpsumInput, v, (x) => growthOut(fin.lumpsum(x), `Value after ${x.years} years`, "Invested", f)),
   },
   {
     id: "rd",
-    label: "RD",
-    icon: Landmark,
-    blurb: "Maturity of a recurring deposit: a fixed deposit every month, compounded quarterly",
     fields: [{ key: "monthly", label: "Monthly deposit", kind: "money", min: 500, max: 500000, step: 500, init: "5000" }, rate(undefined, "7"), years(undefined, "5")],
     run: (v, f) => run(fin.rdInput, v, (x) => growthOut(fin.rd(x), "Maturity value", "Total deposits", f, "Interest earned")),
   },
   {
     id: "swp",
-    label: "SWP",
-    icon: Wallet,
-    blurb: "A fixed monthly withdrawal from an investment that keeps growing",
     fields: [
       { key: "corpus", label: "Total investment", kind: "money", min: 10000, max: 50000000, step: 10000, init: "1000000" },
       { key: "withdrawal", label: "Monthly withdrawal", kind: "money", min: 500, max: 500000, step: 500, init: "8000" },
@@ -113,9 +100,6 @@ const MODES: Mode[] = [
   },
   {
     id: "goal",
-    label: "Goal",
-    icon: Target,
-    blurb: "How much to invest every month to reach a target",
     fields: [{ key: "target", label: "Target amount", kind: "money", min: 10000, max: 100000000, step: 10000, init: "1000000" }, rate("Expected return (yearly)", "12"), years()],
     run: (v, f) =>
       run(fin.goalInput, v, (x) => {
@@ -131,9 +115,6 @@ const MODES: Mode[] = [
   },
   {
     id: "cagr",
-    label: "CAGR",
-    icon: LineChart,
-    blurb: "The steady yearly growth rate between a start and an end value",
     fields: [
       { key: "start", label: "Starting value", kind: "money", min: 1000, max: 50000000, step: 1000, init: "100000" },
       { key: "end", label: "Ending value", kind: "money", min: 0, max: 100000000, step: 1000, init: "250000" },
@@ -150,9 +131,6 @@ const MODES: Mode[] = [
   },
   {
     id: "inflation",
-    label: "Inflation",
-    icon: Flame,
-    blurb: "What something will cost in future, and what today's money will be worth",
     fields: [{ key: "amount", label: "Amount today", kind: "money", min: 1000, max: 50000000, step: 1000, init: "100000" }, rate("Inflation rate (yearly)", "6"), years()],
     run: (v, f) =>
       run(fin.inflationInput, v, (x) => {
@@ -170,17 +148,11 @@ const MODES: Mode[] = [
   },
   {
     id: "simple",
-    label: "Simple interest",
-    icon: Calculator,
-    blurb: "Interest on the principal only, with no compounding",
     fields: [{ key: "principal", label: "Principal", kind: "money", min: 1000, max: 50000000, step: 1000, init: "100000" }, rate(), years(undefined, "5")],
     run: (v, f) => run(fin.simpleInput, v, (x) => growthOut(fin.simpleInterest(x), "Total amount", "Principal", f, "Interest", ["Principal", "Interest", "Total"])),
   },
   {
     id: "gst",
-    label: "GST / VAT",
-    icon: Receipt,
-    blurb: "Add tax to a price, or take it out of a tax-inclusive price",
     fields: [{ key: "amount", label: "Amount", kind: "money", min: 100, max: 10000000, step: 100, init: "10000" }, { key: "rate", label: "Tax rate", kind: "pct", min: 0, max: 40, step: 0.5, init: "18" }],
     choice: { key: "mode", label: "Price is", options: [["add", "Before tax"], ["remove", "Including tax"]], init: "add" },
     run: (v, f) =>
@@ -209,43 +181,44 @@ function growthOut(r: { balance: number; invested: number; interest: number; yea
   };
 }
 
+const missing = (id: string): never => {
+  throw new Error(`No calculator module for ${id}`);
+};
+
 const initial = (m: Mode): Vals => Object.fromEntries([...m.fields.map((x) => [x.key, x.init]), ...(m.choice ? [[m.choice.key, m.choice.init]] : [])]);
 
-export function FinanceCalculator() {
-  const [modeId, setModeId] = useState("loan");
-  const [vals, setVals] = useState(() => Object.fromEntries(MODES.map((m) => [m.id, initial(m)])) as Record<string, Vals>);
+export function FinanceCalculator({ id }: { id: string }) {
+  const mode = MODES.find((m) => m.id === id) ?? missing(id);
+  const [v, setV] = useState(() => initial(mode));
   const f = useFormat();
   const { code } = useCurrency();
   const sym = currencySymbol(code, f.locale);
   const name = useId();
-  const mode = MODES.find((m) => m.id === modeId)!;
-  const v = vals[mode.id];
-  const set = (k: string) => (val: string) => setVals((s) => ({ ...s, [mode.id]: { ...s[mode.id], [k]: val } }));
+  const set = (k: string) => (val: string) => setV((s) => ({ ...s, [k]: val }));
   const out = mode.run(v, f);
 
   return (
-    <section data-smartlink-id="finance-calculator" aria-label="Finance calculator" className="card-premium overflow-hidden rounded-3xl">
-      <div
-        role="radiogroup"
-        aria-label="Calculator"
-        className="relative flex gap-1 overflow-x-auto border-b border-border/70 bg-muted/50 p-1.5 [scrollbar-width:none] sm:grid sm:grid-cols-5 sm:p-2"
-      >
-        {MODES.map((m) => (
-          <label
-            key={m.id}
-            className="relative flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-2xl px-3.5 py-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-brand has-checked:shadow-sm has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
-          >
-            <input type="radio" name={name} value={m.id} checked={modeId === m.id} onChange={() => setModeId(m.id)} className="sr-only" />
-            <m.icon aria-hidden className="size-4.5" />
-            {m.label}
-          </label>
-        ))}
-      </div>
+    <section data-smartlink-id={mode.id} aria-label={calcById.get(mode.id)!.name} className="card-premium overflow-hidden rounded-3xl">
+      <nav aria-label="Calculators" className="border-b border-border/70 bg-muted/50">
+        <ul className="relative flex gap-1 overflow-x-auto p-1.5 [scrollbar-width:none] sm:grid sm:grid-cols-5 sm:p-2">
+          {CALCS.map((c) => (
+            <li key={c.id} className="shrink-0">
+              <Link
+                href={calcPath(c)}
+                aria-current={c.id === mode.id ? "page" : undefined}
+                className="flex items-center justify-center gap-2 rounded-2xl px-3.5 py-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none aria-[current=page]:bg-card aria-[current=page]:text-brand aria-[current=page]:shadow-sm"
+              >
+                <c.icon aria-hidden className="size-4.5" />
+                {c.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       <div className="grid lg:grid-cols-[1fr_1.05fr]">
         <div className="space-y-7 p-5 sm:p-8">
-          <p className="text-sm text-muted-foreground">{mode.blurb}.</p>
-          {mode.fields.map((fd) => (
+                    {mode.fields.map((fd) => (
             <SliderField
               key={`${mode.id}-${fd.key}`}
               label={fd.label}
@@ -277,7 +250,7 @@ export function FinanceCalculator() {
           <button
             type="button"
             onClick={() => {
-              setVals((s) => ({ ...s, [mode.id]: initial(mode) }));
+              setV(initial(mode));
               track("reset_tool", mode.id);
             }}
             className="inline-flex items-center gap-1.5 rounded-lg text-sm text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"

@@ -21,8 +21,10 @@ src/lib/calc/finance.ts   EMI, SIP and lump sum maths + Zod input schemas, teste
 src/lib/validate.ts       Shared number validation
 src/lib/currency.ts       Currency detection (time zone, then browser language) and the picker's list
 src/lib/format.ts         Locale-aware number and money formatting; the saved currency choice
-src/components/finance-calculator.tsx  The calculator UI: mode tabs, sliders, result panel, yearly table
-src/app/                  Home (the calculator), about, contact, privacy, terms, sitemap.xml, robots.txt
+src/lib/calculators.ts    The list of calculators: URL, SEO title/description, intro, formula text, FAQs
+src/components/finance-calculator.tsx  Fields and maths per calculator, sliders, result panel, yearly table
+src/app/[calc]/           One page per calculator (e.g. /sip-calculator/) with its share image
+src/app/                  Home (links to every calculator), about, contact, privacy, terms, sitemap.xml, robots.txt
 ```
 
 UI components never compute: they validate with a schema from `src/lib/calc`, call the pure function, and format the result.
