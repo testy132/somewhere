@@ -56,6 +56,7 @@ export function hasCodes(network: Network, format: Format) {
 export const usesAdsense = ADS_ENABLED && Object.values(PLACEMENTS).some((p) => p.network === "adsense" && hasCodes("adsense", p.format));
 
 // ---- Adsterra Smartlink: Adsterra → Websites → Smartlink ----
+// Live without NEXT_PUBLIC_ADS_ENABLED: a smartlink needs no site approval. Use the two switches below.
 export const SMARTLINK = {
   url: "https://asiafilm.org/4/fb9fd2cff9891c8a338078b8ca53fac4",
   // A card marked "Sponsored" on tool pages that people choose to click.

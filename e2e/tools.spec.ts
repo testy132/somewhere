@@ -1,5 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 
+// The smartlink tab is tested once below; elsewhere mark it as already opened.
+test.beforeEach(async ({ page }, info) => {
+  if (!info.title.startsWith("smartlink")) await page.addInitScript(() => sessionStorage.setItem("kittara-smartlink-opened", "1"));
+});
+
 const result = (page: Page) => page.getByRole("region", { name: "Result" });
 
 test("date difference: fill dates, see result, copy and reset", async ({ page, context, browserName }) => {
@@ -165,4 +170,19 @@ test.describe("all-in-one calculator", () => {
     await expect(page.getByText("Can't divide by zero.")).toBeVisible();
     await expect(page.getByRole("region", { name: "History" }).getByRole("listitem")).toHaveCount(0);
   });
+});
+
+test("smartlink opens once in a new tab and the tool still works", async ({ page, context }) => {
+  await context.route(/asiafilm\.org/, (r) => r.fulfill({ body: "ad" }));
+  await page.goto("/calculators/percentage-calculator/");
+  const popup = page.waitForEvent("popup");
+  await page.getByRole("button", { name: "20% of 250" }).click();
+  expect((await popup).url()).toContain("asiafilm.org");
+  await expect(result(page)).toContainText("50");
+  let again = false;
+  page.on("popup", () => (again = true));
+  await page.getByRole("button", { name: "20% of 250" }).click();
+  await page.waitForTimeout(300);
+  expect(again).toBe(false);
+  await expect(page.getByRole("complementary", { name: "Sponsored" }).getByRole("link")).toHaveAttribute("rel", /sponsored/);
 });

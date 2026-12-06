@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { ExternalLink } from "lucide-react";
-import { ADS_ENABLED, SMARTLINK } from "@/config/ads";
+import { SMARTLINK } from "@/config/ads";
 
 const KEY = "kittara-smartlink-opened";
 
@@ -11,7 +11,7 @@ const KEY = "kittara-smartlink-opened";
  * once per browser session. The click itself still reaches the tool.
  */
 export function SmartlinkGate({ children }: { children: ReactNode }) {
-  if (!ADS_ENABLED || !SMARTLINK.clickGate || !SMARTLINK.url) return children;
+  if (!SMARTLINK.clickGate || !SMARTLINK.url) return children;
   const onClickCapture = (e: React.MouseEvent) => {
     if (!(e.target as Element).closest("button")) return;
     try {
@@ -28,7 +28,7 @@ export function SmartlinkGate({ children }: { children: ReactNode }) {
 
 /** A clearly labelled sponsored link, away from tool controls. */
 export function SponsoredCard({ className }: { className?: string }) {
-  if (!ADS_ENABLED || !SMARTLINK.sponsoredCard || !SMARTLINK.url) return null;
+  if (!SMARTLINK.sponsoredCard || !SMARTLINK.url) return null;
   return (
     <aside aria-label="Sponsored" className={className}>
       <a
