@@ -58,3 +58,64 @@ describe("loan EMI", () => {
 });
 
 it("compound with no rate and no money is zero", () => expect(compound({ principal: 0, rate: 0, years: 1, frequency: 12, monthly: 0 }).balance).toBe(0));
+
+import { cagr, goalSip, inflation, rd, salesTax, simpleInterest, swp } from "./finance";
+
+describe("recurring deposit", () => {
+  it("matches the bank formula: each deposit compounds quarterly for its remaining months", () => {
+    const P = 5000, r = 7, n = 12;
+    let expected = 0;
+    for (let k = 0; k < n; k++) expected += P * Math.pow(1 + r / 400, (4 * (n - k)) / 12);
+    expect(rd({ monthly: P, rate: r, years: 1 }).balance).toBeCloseTo(expected, 1);
+  });
+  it("invested is just the deposits", () => expect(rd({ monthly: 1000, rate: 6, years: 2 }).invested).toBe(24_000));
+});
+
+describe("simple interest", () => {
+  it("P × r × t", () => expect(simpleInterest({ principal: 10_000, rate: 8, years: 3 })).toMatchObject({ interest: 2400, balance: 12_400 }));
+  it("part years in the schedule", () => expect(simpleInterest({ principal: 1000, rate: 10, years: 1.5 }).yearly.map((y) => y.interest)).toEqual([100, 150]));
+});
+
+describe("CAGR", () => {
+  it("doubling in 5 years is about 14.87%", () => expect(cagr({ start: 100, end: 200, years: 5 })).toBeCloseTo(14.87, 2));
+  it("losing everything is -100%", () => expect(cagr({ start: 100, end: 0, years: 3 })).toBe(-100));
+});
+
+describe("inflation", () => {
+  it("future cost and today's buying power", () => {
+    const r = inflation({ amount: 100_000, rate: 6, years: 10 });
+    expect(r.futureCost).toBeCloseTo(100_000 * Math.pow(1.06, 10), 2);
+    expect(r.buyingPower).toBeCloseTo(100_000 / Math.pow(1.06, 10), 2);
+  });
+});
+
+describe("SWP", () => {
+  it("a corpus that out-earns its withdrawals lasts", () => {
+    const r = swp({ corpus: 1_000_000, withdrawal: 5000, rate: 8, years: 10 });
+    expect(r.monthsLasted).toBe(120);
+    expect(r.balance).toBeGreaterThan(1_000_000);
+    expect(r.withdrawn).toBe(600_000);
+  });
+  it("matches the closed form", () => {
+    const i = 0.06 / 12, n = 60;
+    const expected = 500_000 * Math.pow(1 + i, n) - (5000 * (Math.pow(1 + i, n) - 1)) / i;
+    expect(swp({ corpus: 500_000, withdrawal: 5000, rate: 6, years: 5 }).balance).toBeCloseTo(expected, 0);
+  });
+  it("runs dry and says when", () => {
+    const r = swp({ corpus: 100_000, withdrawal: 10_000, rate: 0, years: 5 });
+    expect(r).toMatchObject({ monthsLasted: 10, balance: 0, withdrawn: 100_000 });
+  });
+});
+
+describe("goal SIP", () => {
+  it("is the inverse of the SIP maths", () => {
+    const g = goalSip({ target: 1_000_000, rate: 12, years: 10 });
+    expect(sip({ monthly: g.monthly, rate: 12, years: 10 }).balance).toBeCloseTo(1_000_000, -1);
+  });
+  it("zero return just divides", () => expect(goalSip({ target: 12_000, rate: 0, years: 1 }).monthly).toBe(1000));
+});
+
+describe("sales tax", () => {
+  it("adds tax", () => expect(salesTax({ amount: 1000, rate: 18, mode: "add" })).toEqual({ net: 1000, tax: 180, gross: 1180 }));
+  it("removes tax from an inclusive price", () => expect(salesTax({ amount: 1180, rate: 18, mode: "remove" })).toEqual({ net: 1000, tax: 180, gross: 1180 }));
+});

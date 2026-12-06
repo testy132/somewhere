@@ -18,8 +18,16 @@ for (const path of pages) {
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
     // nothing in the page body may stick out past the right edge (mobile layout check)
     const overflowing = await page.evaluate(() =>
-      [...document.querySelectorAll("main *")].filter((e) => e.getBoundingClientRect().right > window.innerWidth + 1).map((e) => e.outerHTML.slice(0, 80)),
+      [...document.querySelectorAll("main *")]
+        // items inside a deliberate side-scrolling row (the calculator tabs) may sit past the edge
+        .filter((e) => {
+          for (let p = e.parentElement; p && p.tagName !== "MAIN"; p = p.parentElement) if (["auto", "scroll"].includes(getComputedStyle(p).overflowX)) return false;
+          return true;
+        })
+        .filter((e) => e.getBoundingClientRect().right > window.innerWidth + 1)
+        .map((e) => e.outerHTML.slice(0, 80)),
     );
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), "page must not scroll sideways").toBe(true);
     expect(overflowing).toEqual([]);
     const a11y = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
     expect(a11y.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" | ")}`)).toEqual([]);

@@ -7,7 +7,8 @@ test.beforeEach(async ({ page }, info) => {
 });
 
 const result = (page: Page) => page.getByRole("region", { name: "Result" });
-const field = (page: Page, label: string) => page.getByRole("textbox", { name: label });
+const field = (page: Page, label: string) => page.getByRole("textbox", { name: label, exact: true });
+const tab = (page: Page, name: string) => page.getByRole("radiogroup", { name: "Calculator" }).getByText(name, { exact: true });
 
 test("loan EMI matches the standard formula and the schedule pays off", async ({ page }) => {
   await page.goto("/");
@@ -22,7 +23,7 @@ test("loan EMI matches the standard formula and the schedule pays off", async ({
 
 test("SIP grows monthly instalments", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("radiogroup", { name: "Calculator" }).getByText("SIP").click();
+  await tab(page, "SIP").click();
   await field(page, "Monthly investment").fill("100");
   await field(page, "Expected return (yearly)").fill("6");
   await field(page, "Time period").fill("1");
@@ -32,13 +33,33 @@ test("SIP grows monthly instalments", async ({ page }) => {
 
 test("lump sum compounds quarterly like a fixed deposit", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("radiogroup", { name: "Calculator" }).getByText("Lump sum").click();
+  await tab(page, "Lump sum").click();
   await field(page, "Investment").fill("1000");
   await field(page, "Interest rate (yearly)").fill("7");
   await field(page, "Time period").fill("3");
   await expect(result(page)).toContainText("1,225.04"); // yearly
   await page.getByText("Quarterly", { exact: true }).click();
   await expect(result(page)).toContainText("1,231.44");
+});
+
+const KNOWN: [tab: string, fields: [string, string][], choice: string | null, expect: string][] = [
+  ["RD", [["Monthly deposit", "1000"], ["Interest rate (yearly)", "6"], ["Time period", "2"]], null, "Total deposits"],
+  ["SWP", [["Total investment", "100000"], ["Monthly withdrawal", "10000"], ["Expected return (yearly)", "0"], ["Time period", "5"]], null, "runs out after 10 months"],
+  ["Goal", [["Target amount", "12000"], ["Expected return (yearly)", "0"], ["Time period", "1"]], null, "1,000.00"],
+  ["CAGR", [["Starting value", "100"], ["Ending value", "200"], ["Time period", "5"]], null, "14.87%"],
+  ["Inflation", [["Amount today", "100"], ["Inflation rate (yearly)", "10"], ["Time period", "2"]], null, "121.00"],
+  ["Simple interest", [["Principal", "10000"], ["Interest rate (yearly)", "8"], ["Time period", "3"]], null, "12,400.00"],
+  ["GST / VAT", [["Amount", "1180"], ["Tax rate", "18"]], "Including tax", "1,000.00"],
+];
+
+test("every extra module gives a known answer", async ({ page }) => {
+  await page.goto("/");
+  for (const [name, fields, choice, expected] of KNOWN) {
+    await tab(page, name).click();
+    for (const [label, value] of fields) await field(page, label).fill(value);
+    if (choice) await page.getByText(choice, { exact: true }).click();
+    await expect(result(page), name).toContainText(expected);
+  }
 });
 
 test("sliders move the value and bad input shows an error", async ({ page }) => {
@@ -89,7 +110,7 @@ test("smartlink opens once per tool and per link, and the click still works", as
   await page.goto("/");
   const popup = page.waitForEvent("popup");
   // A mode switch is a radio, not a button: it must count too.
-  await page.getByRole("radiogroup", { name: "Calculator" }).getByText("SIP").click();
+  await tab(page, "SIP").click();
   expect((await popup).url()).toContain("asiafilm.org");
   await expect(page.getByRole("radio", { name: "SIP" })).toBeChecked();
   let popups = 0;

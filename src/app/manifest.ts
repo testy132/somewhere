@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: `${SITE.name} – ${SITE.tagline}`,
     short_name: SITE.name,
-    description: "Free, private finance calculator for loan EMI, SIP and lump sum returns.",
+    description: "Free, private finance calculators: loan EMI, SIP, FD, RD, SWP, CAGR, inflation and GST.",
     start_url: "/",
     display: "standalone",
     background_color: "#F7F8FA",

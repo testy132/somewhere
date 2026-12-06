@@ -14,7 +14,7 @@ const mono = JetBrains_Mono({ variable: "--font-jetbrains-mono", subsets: ["lati
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: `${SITE.name} – ${SITE.tagline}`, template: `%s · ${SITE.name}` },
-  description: "Free, private finance calculator for loan EMI, SIP and lump sum returns. No sign-up; everything runs in your browser.",
+  description: "Free, private finance calculators: loan EMI, SIP, FD, RD, SWP, CAGR, inflation and GST. No sign-up; everything runs in your browser.",
   applicationName: SITE.name,
   openGraph: { siteName: SITE.name, type: "website", locale: "en_US" },
   twitter: { card: "summary_large_image" },

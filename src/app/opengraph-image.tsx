@@ -7,5 +7,5 @@ export const contentType = "image/png";
 export const alt = `${SITE.name}: ${SITE.tagline}`;
 
 export default function Image() {
-  return ogImage({ eyebrow: "Free finance calculator", title: "Loan EMI, SIP and lump sum returns", subtitle: "Year-by-year breakdown in your own currency. Private by design." });
+  return ogImage({ eyebrow: "Free finance calculator", title: "EMI, SIP, FD, RD, SWP, CAGR & GST", subtitle: "Year-by-year breakdown in your own currency. Private by design." });
 }
